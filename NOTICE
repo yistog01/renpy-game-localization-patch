@@ -1,0 +1,38 @@
+NOTICE — Third-party attributions and license boundaries
+=========================================================
+
+This repository is an original, condensed AI-executable workflow written on
+top of publicly documented Ren'Py mechanics and a community translation
+tutorial. It does not bundle any third-party game data, engine binaries,
+tutorial text, or patch archives.
+
+1. Methodology origin (attribution only, no text redistributed)
+---------------------------------------------------------------
+   Work: "Renpy游戏翻译教程 V2.0" (Chinese translation by 尼特; original
+         Spanish tutorial by Moskys, first edition Dec 2020, revised 2021).
+   License of the tutorial: not explicitly stated in the document.
+   Because no open license was granted for the tutorial text, this repository
+   does not copy or redistribute the tutorial. It only credits the source and
+   records the workflow concepts derived from it. See CREDITS.md for the
+   concept-by-concept mapping.
+
+2. Ren'Py engine (runtime / format reference)
+---------------------------------------------
+   Project: https://www.renpy.org/ ; https://github.com/renpy/renpy
+   License: MIT (Ren'Py engine).
+   Used as: runtime, `translate <LANG> strings:` and label+MD5 translation
+   format, `game/tl/<LANG>/` layout, RPA-3.0 archive format, and the engine
+   UI strings listed in the wording standard.
+   No Ren'Py source code or binaries are bundled in this repository.
+
+3. UnRen (external community tool, reference only)
+--------------------------------------------------
+   Referenced for unpacking `.rpa` archives and decompiling `.rpyc` scripts
+   when a game ships only compiled scripts. Not bundled; obtain it separately.
+
+4. Scope of the MIT license
+---------------------------
+   The MIT license in LICENSE covers the original content of this repository:
+   `skill/SKILL.md`, `skill/references/`, `skill/scripts/`, `scripts/`, and the
+   documentation files at the repository root. Third-party methodology and
+   tools credited above are not redistributed here.

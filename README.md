@@ -1,0 +1,80 @@
+# Ren'Py Game Localization Patch Skill
+
+[English](README.md) · [中文](README.zh-CN.md) · [Credits & Provenance](CREDITS.md) · [Changelog](CHANGELOG.md)
+
+An AI-executable workflow for **UI / interface localization** of Ren'Py games into Chinese. It covers engine strings, in-game menus, and custom information screens, and delivers a single `tl/<LANG>/` patch archive that drops straight into the game's `game/` folder. Dialogue and narrative translation is out of scope.
+
+**Core idea**: engine-wide and cross-game UI strings are *functional localization*, not translation. AI maps them directly from a fixed Chinese wording table into `translate <LANG> strings:` — never through a translation model. All changes are language-scoped: switching back to the original language restores the untouched game.
+
+## Install
+
+### Option 1: Clone and copy the skill folder (recommended)
+
+```bash
+git clone https://github.com/yistog01/renpy-game-localization-patch.git
+cp -r renpy-game-localization-patch/skill ~/.workbuddy/skills/renpy-game-localization-patch
+```
+
+The skill entry point is `skill/SKILL.md`; `references/` and `scripts/` sit next to it. No build step.
+
+### Option 2: Download a dated release
+
+Open [Releases](https://github.com/yistog01/renpy-game-localization-patch/releases), download the latest `renpy-game-localization-patch-YYYY-MM-DD.zip`, and extract it into your agent's skills directory so that `renpy-game-localization-patch/SKILL.md` lands at the top level.
+
+Agents installing or updating the skill can follow [AGENT_INSTALL.md](AGENT_INSTALL.md).
+
+## Repository layout
+
+```
+README.md / README.zh-CN.md   Project overview (EN / ZH)
+AGENT_INSTALL.md              Step-by-step install & update guide for AI agents
+CHANGELOG.md / .zh-CN.md      Dated change log
+LICENSE                       MIT
+NOTICE                        Third-party attributions and license boundaries
+CREDITS.md                    Method provenance
+skill/
+  SKILL.md                    Skill entry point (workflow + hard rules)
+  references/
+    renpy-common-ui-zh.md     Fixed Chinese wording standard (§1-§9)
+    ui-style-guide.md         UI copy style baseline
+    engine-mechanics.md       Language switch, font sweep, interpolation, archive IDs
+    pitfalls.md               Cross-project pitfalls
+  scripts/
+    rpa.py                    RPA-3.0 list / unpack / pack
+    strip_scripts_from_rpa.py Build an asset-only archive so translation IDs stay aligned
+    scan_untranslatable.py    Find strings the engine does not extract
+    extract_entries.py        Extract exact translatable entries
+    apply_translations.py     Write translations back by exact line
+    lint_translation.py       Translation file syntax check
+    verify_alignment.py       Source anchoring / markup check
+    snap.py                   Full-screen capture for GUI verification
+```
+
+## What the skill does
+
+| Section of `references/renpy-common-ui-zh.md` | Scope |
+|---|---|
+| §1 | Main menu / navigation |
+| §2 | Preferences / settings |
+| §3 | Save/load pages (time format, paging, slots, common terms) |
+| §4 | About / Help / Credits |
+| §5 | Quick menu (including the Fast Forward vs Skip distinction) |
+| §6 | Accessibility menu |
+| §7 | Confirmation dialogs, Ren'Py Sync, error screen |
+| §8 | Game-specific info screens (profiles / affection / routes / gallery) |
+| §9 | Unified verification flow and GUI review order |
+
+### Quick workflow
+
+1. **Copy the original game to a working directory**; never write to the original.
+2. `<exe> <proj> translate chinese` generates `game/tl/chinese/`.
+3. Fill `new` lines in `strings:` from the wording standard; add character display names, input defaults, the language toggle, and CJK fonts.
+4. `<exe> <proj> compile`; confirm `.rpy`/`.rpyc` pairs and no `errors.txt`.
+5. Launch a clean original copy with the patch and verify every screen visually.
+6. `python scripts/rpa.py pack <stage> <out.rpa> --key 0x42424242`; deliver the single patch.
+
+See `skill/SKILL.md` for the full workflow.
+
+## License & credits
+
+Original content in this repository is licensed under the [MIT License](LICENSE). The methodology originated from the Ren'Py translation tutorial by **Moskys**, in the Chinese translation by **尼特 (Ni Te)** (*Renpy游戏翻译教程 V2.0*). The tutorial carries no explicit open-source license, so its text is not redistributed here. Attribution, derived concepts, and license boundaries for Ren'Py (MIT) and UnRen are recorded in [NOTICE](NOTICE) and [CREDITS.md](CREDITS.md).
