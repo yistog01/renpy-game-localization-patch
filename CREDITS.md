@@ -15,7 +15,7 @@
 
 | 教程章节 | 本 Skill 中的对应实现 |
 |---|---|
-| §1 目录结构、`.rpy`/`.rpyc` 与 AST、原则「不删原 `.rpyc`」 | `skill/references/engine-mechanics.md` §1、`SKILL.md` 硬性规则 2 |
+| §1 目录结构、`.rpy`/`.rpyc` 与 AST、原则「不删原 `.rpyc`」 | `skill/references/engine-mechanics.md` §1、`SKILL.md` 工作原则 2 |
 | §1.4 UnRen 解包 `.rpa` / 反编译 `.rpyc` | `SKILL.md` 流程 1、`scripts/rpa.py`、`scripts/strip_scripts_from_rpa.py` |
 | §2.1 `<exe> <proj> translate chinese` 生成 `game/tl/chinese/` | `SKILL.md` 流程 1–2 |
 | §2.2 对话块 `label + MD5` 与 `translate <LANG> strings:` 的 `old/new` | `engine-mechanics.md` §3、`scripts/extract_entries.py`、`scripts/apply_translations.py` |
@@ -28,7 +28,7 @@
 | §4 补丁结构与 `init offset = 1` 复制设置界面 | `engine-mechanics.md` §4、`zz_language.rpy` 做法 |
 | §4.2 纯 tl-only 补丁（删除即还原原版） | `engine-mechanics.md` §6 |
 
-在此基础上新增：跨游戏固定中文话术标准、按 UI 层级组织的术语表、确认框/报错界面/存档时间分页的标准化、GUI 逐项验收清单，以及按发布日发布的脚本。
+在此基础上新增：跨游戏固定中文话术标准、按 UI 层级组织的术语表、确认框/报错界面/存档时间分页的标准化、以原文为准的字体与视觉保真规范、按需署名与许可模板，以及 GUI 逐项验收清单。
 
 ### 关联的外部资源
 
@@ -37,7 +37,7 @@
 | [Ren'Py 引擎](https://github.com/renpy/renpy) / [文档](https://www.renpy.org/) | 运行时、翻译格式、RPA-3.0 规范、引擎 UI 原文 | MIT；仅作运行时与格式参照，不随仓库分发 |
 | UnRen | `.rpa` 解包 / `.rpyc` 反编译 | 社区工具；工作流引用，不随仓库分发 |
 
-`skill/scripts/` 与 `scripts/` 下的 Python 脚本均为本仓库原创，仅依赖 Python 标准库，按 `LICENSE`（MIT）发布。
+`skill/scripts/` 下的 Python 脚本均为本仓库原创，仅依赖 Python 标准库，按 `LICENSE`（MIT）发布。
 
 ---
 
@@ -74,6 +74,6 @@ section to its implementation here.
 | [Ren'Py engine](https://github.com/renpy/renpy) / [docs](https://www.renpy.org/) | Runtime, translation format, RPA-3.0 spec, engine UI source strings | MIT; reference only, not bundled |
 | UnRen | `.rpa` unpack / `.rpyc` decompile | Community tool; referenced, not bundled |
 
-All Python scripts under `skill/scripts/` and `scripts/` are original to this
+All Python scripts under `skill/scripts/` are original to this
 repository, depend only on the Python standard library, and are licensed under
 MIT.

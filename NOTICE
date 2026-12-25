@@ -33,6 +33,6 @@ tutorial text, or patch archives.
 4. Scope of the MIT license
 ---------------------------
    The MIT license in LICENSE covers the original content of this repository:
-   `skill/SKILL.md`, `skill/references/`, `skill/scripts/`, `scripts/`, and the
+   `skill/SKILL.md`, `skill/references/`, `skill/scripts/`, and the
    documentation files at the repository root. Third-party methodology and
    tools credited above are not redistributed here.

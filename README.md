@@ -2,7 +2,7 @@
 
 [English](README.md) · [中文](README.zh-CN.md) · [Credits & Provenance](CREDITS.md) · [Changelog](CHANGELOG.md)
 
-An AI-executable workflow for **UI / interface localization** of Ren'Py games into Chinese. It covers engine strings, in-game menus, and custom information screens, and delivers a single `tl/<LANG>/` patch archive that drops straight into the game's `game/` folder. Dialogue and narrative translation is out of scope.
+A Chinese-language tutorial and executable workflow for **UI / interface localization** of Ren'Py games into Chinese, written for both human readers and executing AI agents. It covers engine strings, in-game menus, and custom information screens, and delivers a single `tl/<LANG>/` patch archive that drops straight into the game's `game/` folder. Dialogue and narrative translation is out of scope.
 
 **Core idea**: engine-wide and cross-game UI strings are *functional localization*, not translation. AI maps them directly from a fixed Chinese wording table into `translate <LANG> strings:` — never through a translation model. All changes are language-scoped: switching back to the original language restores the untouched game.
 
@@ -33,12 +33,14 @@ LICENSE                       MIT
 NOTICE                        Third-party attributions and license boundaries
 CREDITS.md                    Method provenance
 skill/
-  SKILL.md                    Skill entry point (workflow + hard rules)
+  SKILL.md                    Skill entry point (零、认识引擎 → 一、工作流程 → 二、工作原则 → 三、分步详解 → 四、参考资料)
   references/
-    renpy-common-ui-zh.md     Fixed Chinese wording standard (§1-§9)
-    ui-style-guide.md         UI copy style baseline
-    engine-mechanics.md       Language switch, font sweep, interpolation, archive IDs
-    pitfalls.md               Cross-project pitfalls
+    renpy-common-ui-zh.md     Appendix: fixed Chinese wording tables & rules (§1-§9)
+    ui-style-guide.md         Leading guide: function-oriented translation principles & style
+    typography-fidelity.md    Source-driven font choice, role reference, line-height / layout and visual review
+    attribution.md            Loaded on demand: attribution question, default public credit logic & templates
+    engine-mechanics.md       Language switch, font mapping & CJK metrics, interpolation, archive IDs
+    pitfalls.md               Generic cross-game pitfalls (symptom / cause / handling)
   scripts/
     rpa.py                    RPA-3.0 list / unpack / pack
     strip_scripts_from_rpa.py Build an asset-only archive so translation IDs stay aligned
@@ -66,12 +68,11 @@ skill/
 
 ### Quick workflow
 
-1. **Copy the original game to a working directory**; never write to the original.
-2. `<exe> <proj> translate chinese` generates `game/tl/chinese/`.
-3. Fill `new` lines in `strings:` from the wording standard; add character display names, input defaults, the language toggle, and CJK fonts.
-4. `<exe> <proj> compile`; confirm `.rpy`/`.rpyc` pairs and no `errors.txt`.
-5. Launch a clean original copy with the patch and verify every screen visually.
-6. `python scripts/rpa.py pack <stage> <out.rpa> --key 0x42424242`; deliver the single patch.
+1. **Project preparation**: read `engine-mechanics.md`, copy the original game to a working directory, unpack/decompile and locate the language-switch mechanism; do all further work on the copy.
+2. **Interface text localization**: `<exe> <proj> translate chinese` generates the template; read `ui-style-guide.md` (leading guide) for function-oriented principles and overall style, then consult the appendix `renpy-common-ui-zh.md` for fixed wording and update `strings:` `new` lines; add character display names, input defaults and a language toggle (single-language builds localize the default path directly); use `scan_untranslatable.py` to include strings outside `_()` that the package may not cover.
+3. **Narrative content translation**: left blank / handled separately (outside this Skill).
+4. **Visual style fidelity**: choose CJK typefaces fitting the original style, derive metric-matched variants and switch fonts at the language level (in Chinese mode all text uses the Chinese font except the `English` button, which keeps the original English font; in English mode all text uses the original fonts except the `中文` button); `compile` and confirm `.rpy`/`.rpyc` pairs and no `errors.txt`; install on a clean original copy and verify every screen visually.
+5. **Attribution and delivery**: `python scripts/rpa.py pack <stage> <out.rpa> --key 0x42424242`; after acceptance, ask about attribution on demand and load `references/attribution.md` if wanted; deliver path, manifest, SHA256, install steps and acceptance checklist.
 
 See `skill/SKILL.md` for the full workflow.
 

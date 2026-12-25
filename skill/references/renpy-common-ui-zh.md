@@ -1,19 +1,6 @@
-# Ren'Py 通用 UI 固定中文话术（跨游戏统一标准）
+# 附录：Ren'Py 通用 UI 固定中文话术（术语标准）
 
-> **中心思想**：引擎自带、跨游戏统一的界面属于**功能本地化（localization）**。判断依据是「这个控件在中文语境下起什么作用」；标准答案全在本文件里。
->
-> 由此推出三条执行纪律：
-> 1. **UI / 引擎层字符串由 AI 直接按本文件固定话术映射**，查标准表 → 改 `strings:` 块，翻译模型只处理具体内容（对话、叙事）。
-> 2. **流程顺序**：先做 UI 规整化（本地化 + 统一 + 字体/语言等显示修复）→ 再做内容翻译。UI 部分做完本身构成可交付、可验证的补丁。
-> 3. **翻译引擎用于真正的内容**：对话、旁白、角色文本、游戏自写的剧情提示。功能固定的字符串一律查表用固定中文。
-
-**用途**：每个新项目本地化 UI 字符串时按表映射，并对 `tl/<LANG>/*.rpy` 的 `strings:` 块做一次统一核对。
-
-**核心原则**：**按控件功能映射固定中文。** 同一个功能在不同游戏里叫法不一（Start / New Game / Begin；Preferences / Options / Settings / Config / Performance；History / Log / Record），中文落到同一个词。
-
-> 判定方法：看字符串在 `screens.rpy` / 引擎 common 里挂在哪个 screen、哪个 action 上（`ShowMenu("preferences")` → 设置；`Function(history)` → 历史；`FileLoad` → 读取）。
-
-**章节顺序**：§1 主菜单导航栏 → §2 设置界面 → §3 存档页面 → §4 关于/帮助/致谢 → §5 快捷菜单 → §6 无障碍菜单 → §7 提示框/云同步/报错 → §8 游戏自定义 → §9 检测流程。从大框架向小具体层级、再向游戏外围菜单、最后向游戏内部自定义。
+本附录列出跨游戏通用的具体中文译文、固定译法与对应规则（§1–§9），翻译原则与措辞风格见 [文案风格](ui-style-guide.md)。
 
 ---
 
@@ -137,7 +124,7 @@ About 页译界面标签与框架词；人名、游戏名、版本值、赞助�
 | 状态 | Stats / Status | 状态 |
 
 > **Quick Menu 固定译「快捷菜单」**。很多游戏在自己的 `.rpy` 里重写 `screen quick_menu()`，用 `_("Hist")` `_("Q.S")` `_("Q.L")` 这类短串，译文按上表对齐，逐文件核对。
-> **快进 vs 跳过**：strings 表统一 `Skip → 快进`、`Skipping → 快进中`；设置界面 `Skip` 分组标签由已有的 `zz_language.rpy`（`init offset = 1` 版 `screen preferences()`）里的 `label _cn_skip_prefs_label()` 按语言返回「跳过」/ "Skip"（`init 999 python:` 定义）。原版设置界面没有该行时，按 strings 表「快进」。
+> **快进 vs 跳过**：`strings:` 表统一 `Skip → 快进`、`Skipping → 快进中`；设置界面中与「未读文本 / 选项之后 / 转场效果」同组的 `Skip` 分组标签译「跳过」。若原版让该分组标签与其他 `Skip` 共用同一字符串键，复制 `screen preferences()` 时对分组标签单独取译名「跳过」。
 
 ## 6. 无障碍菜单（Shift+A，引擎 `00accessibility.rpy`，绝大多数游戏未改）
 
@@ -164,7 +151,7 @@ About 页译界面标签与框架词；人名、游戏名、版本值、赞助�
 | Self-Voicing Volume Drop | 自动朗读音量降低 |
 | Return | 返回 |
 
-- 该菜单在 `renpy/common/00accessibility.rpy` 里是 `_("...")` 包裹的原料串，走 `translate <LANG> strings:` 补；出现方框时按 `references/engine-mechanics.md` 的字体全量 sweep 机制处理字体覆盖。
+- 该菜单在 `renpy/common/00accessibility.rpy` 里是 `_("...")` 包裹的原料串，走 `translate <LANG> strings:` 补；出现方框时按 [引擎机制](engine-mechanics.md) §4.2 的字体映射（`config.font_name_map` 别名）处理字体覆盖。
 
 ## 7. 提示框、云同步及报错菜单（引擎 common，全游戏通用）
 
@@ -238,7 +225,7 @@ About 页译界面标签与框架词；人名、游戏名、版本值、赞助�
 
 > Ren'Py 7.3 有 `errors.txt` 两条（解析失败页），8.x 没有；按钮词 `Rollback` 全站统一「回滚」，与报错 tooltip 用词一致。traceback 日志正文保留原文。
 
-## 8. 游戏自定义信息菜单（HUD / 档案 / 好感度 / 画廊）——必须本地化，最容易漏
+## 8. 游戏自定义信息菜单（HUD / 档案 / 好感度 / 画廊）——同样纳入本地化
 
 游戏在**右上角 / 左上角 / 侧栏**自定义的信息菜单同样属于功能本地化，文字部分按表译成中文：
 
