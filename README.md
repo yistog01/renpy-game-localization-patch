@@ -37,9 +37,9 @@ skill/
   references/
     renpy-common-ui-zh.md     Appendix: fixed Chinese wording tables & rules (§1-§9)
     ui-style-guide.md         Leading guide: function-oriented translation principles & style
-    typography-fidelity.md    Source-driven font choice, role reference, line-height / layout and visual review
-    attribution.md            Loaded on demand: attribution question, default public credit logic & templates
-    engine-mechanics.md       Language switch, font mapping & CJK metrics, interpolation, archive IDs
+    typography-fidelity.md    Source-driven font choice, role reference, line-height / space / underline metrics and visual review
+    attribution.md            Loaded on demand: attribution question, default public credit logic & templates (incl. link-style licence)
+    engine-mechanics.md       Language switch, font mapping (Ren'Py 8 / 7) & CJK metrics, interpolation & default names, archive IDs
     pitfalls.md               Generic cross-game pitfalls (symptom / cause / handling)
   scripts/
     rpa.py                    RPA-3.0 list / unpack / pack

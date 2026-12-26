@@ -42,7 +42,7 @@ Ren'Py 是面向视觉小说与文字冒险游戏的脚本驱动引擎：它从 
 5. **固定话术直接查表**：以功能为导向确定译名后，引擎与通用界面字符串的固定中文按附录 [术语标准](references/renpy-common-ui-zh.md) 直接改 `strings:` 的 `new` 行，不送翻译模型。
 6. **语言名用自身文字**：`English` / `中文` / `日本語` 各用本语言书写，只翻译 `Language` 标签。
 7. **界面文本的参考顺序**：先读 [文案风格](references/ui-style-guide.md)，按「以功能为导向」确定总体语气、称谓、标点与标记保留方式；再按 [术语标准](references/renpy-common-ui-zh.md) 附录查具体固定译法并逐条改 `strings:`；最后补齐并输出可能未被包覆盖的内容（`scripts/scan_untranslatable.py` 检出的 `_()` 之外字符串、角色显示名、输入默认名、自定义信息菜单等）。
-8. **字体贴合原文的视觉风格**：先看原文用了哪些字体、各自承担什么角色（正文、界面、标题、姓名框、特殊展示字等），再为这些角色选择气质接近的中文字体；原文只用一款字体时中文版沿用一款，原文有多款时尽量保留分工与对比；字号、控件位置、间距与对齐以原版为基准保持稳定，行高通过字体纵向度量对齐原文。默认添加语言按钮时，中文模式下所有显示文字使用对应角色的中文字体，仅 `English` 语言名按钮保留原版英文字体；英文模式下所有文字使用原版字体，仅 `中文` 语言名按钮使用中文字体（与英文界面 Language 下「中文」两字的呈现对称）。语言特供版不添加按钮时直接在默认路径替换字体。实现见 [引擎机制](references/engine-mechanics.md) §4，做法与验收见 [字体与视觉保真](references/typography-fidelity.md)。
+8. **字体贴合原文的视觉风格**：先看原文用了哪些字体、各自承担什么角色（正文、界面、标题、姓名框、特殊展示字等），再为这些角色选择气质接近的中文字体；原文只用一款字体时中文版沿用一款，原文有多款时尽量保留分工与对比；字号、控件位置、间距与对齐以原版为基准保持稳定，行高、空格宽度与下划线位置通过派生字体度量对齐原文。默认添加语言按钮时，中文模式下所有显示文字使用对应角色的中文字体，仅 `English` 语言名按钮保留原版英文字体；英文模式下所有文字使用原版字体，仅 `中文` 语言名按钮使用中文字体（与英文界面 Language 下「中文」两字的呈现对称）。语言特供版不添加按钮时直接在默认路径替换字体。实现见 [引擎机制](references/engine-mechanics.md) §4，做法与验收见 [字体与视觉保真](references/typography-fidelity.md)。
 9. **验收**：编译后用干净原版副本装补丁对照检查，覆盖设置、存档/读档、历史、致谢、画廊/特殊画廊、游戏内菜单等所有子界面；核对中英文并排时的控件位置、行高、字重与字体风格，并做 `English → 中文 → English → 中文` 多次往返确认还原（添加语言按钮时，中文模式下除 `English` 按钮外全部为中文字体；英文模式下除 `中文` 按钮外全部恢复原版字体）。验证清单可交给用户自行执行，也可自行截图核对。
 
 ## 三、分步详解
@@ -52,7 +52,7 @@ Ren'Py 是面向视觉小说与文字冒险游戏的脚本驱动引擎：它从 
 1. 阅读 [引擎机制](references/engine-mechanics.md)，建立对目录结构、RPA 归档、翻译层、语言机制与字体机制的认知；执行中按需回查对应章节。
 2. 把原版游戏（目录或压缩包）复制到 `work/<工程>/`，保持原版只读。
 3. 按引擎机制解包与反编译：用 `scripts/rpa.py` 列清单并解出 `archive.rpa`；无 `.rpy` 源码时反编译 `.rpyc`；用 `scripts/strip_scripts_from_rpa.py` 生成纯资源 rpa，替换工程副本中的原 rpa，保证翻译标识符对齐；运行 `--lint` 确认无重复定义。
-4. 定位游戏的语言机制与语言切换入口（默认需添加语言按钮，或判定为语言特供版），同时盘点原字体声明（`gui.*_font`、style `font`、`{font=}` 或运行时样式读取），为后续字体阶段留档。
+4. 读取 `script_version.txt` / `renpy/vc_version.py` 确认引擎与 Python 版本（Ren'Py 7 没有 `config.font_name_map`，字体映射与编译方式不同，见 [引擎机制](references/engine-mechanics.md) §4.2）；定位游戏的语言机制与语言切换入口（默认需添加语言按钮，或判定为语言特供版），同时盘点原字体声明（`gui.*_font`、style `font`、`{font=}` 或运行时样式读取），为后续字体阶段留档。
 
 ### 2. 界面文本本地化
 
@@ -67,8 +67,8 @@ _（本节留空。对话与叙事等具体内容翻译不在本 Skill 范围内
 ### 4. 视觉风格保真
 
 1. 阅读 [字体与视觉保真](references/typography-fidelity.md)，按原文的字体角色挑选气质接近的中文字体，并用实际渲染样张比较。
-2. 用 fontTools 按角色把派生字体的纵向度量对齐原文原字体（UI 与正文分别按各自替代原字体的比例）。
-3. 编写 `tl/<LANG>/zz_font.rpy`：为中文模式建立 `config.font_name_map` 字符串别名（原字体名 → 对应角色的中文字体文件），通过 `language_callbacks["chinese"]` 挂装、`[None]` 还原；`English` 按钮使用原始原字体的 `FontGroup()`（`_en_label_font = FontGroup().add("原界面字体.ttf", None, None)`，在写入映射前创建）绕开别名，保持原英文字体；`中文` 按钮在英文模式下显式指定中文字体路径；语言特供版不经过语言回调，直接在默认路径替换字体。
+2. 用 fontTools 按角色把派生字体的度量对齐原文原字体：纵向度量（行高）、空格推进宽度与 `post.underlinePosition`；UI 与正文分别按各自替代原字体的比例。三项均为固定检查项，见 [字体与视觉保真](references/typography-fidelity.md) §4。
+3. 编写 `tl/<LANG>/zz_font.rpy`：Ren'Py 8 为中文模式建立 `config.font_name_map` 字符串别名（原字体名 → 对应角色的中文字体文件），通过 `language_callbacks["chinese"]` 挂装、`[None]` 还原；`English` 按钮使用原始原字体的 `FontGroup()`（`_en_label_font = FontGroup().add("原界面字体.ttf", None, None)`，在写入映射前创建）绕开别名，保持原英文字体；`中文` 按钮在英文模式下显式指定中文字体路径；语言特供版不经过语言回调，直接在默认路径替换字体。Ren'Py 7 没有 `font_name_map`，改用 `config.font_replacement_map`，`English` 按钮例外改为显式指定一份不在替换表中的原字体副本（见 [引擎机制](references/engine-mechanics.md) §4.2）。
 4. 运行 `<exe> <proj> compile`，确认 `.rpy` / `.rpyc` 成对且无 `errors.txt`。
 5. 在干净原版副本上装补丁，按 [字体与视觉保真](references/typography-fidelity.md) §5 逐页验收；通过后进入署名与交付。
 
@@ -85,7 +85,7 @@ _（本节留空。对话与叙事等具体内容翻译不在本 Skill 范围内
 
 按使用顺序查阅：
 
-1. [引擎机制](references/engine-mechanics.md)：认识阶段初读与各步骤查阅；语言机制、字体映射与 CJK 度量、插值 `!t`、归档标识符对齐。
+1. [引擎机制](references/engine-mechanics.md)：认识阶段初读与各步骤查阅；语言机制、字体映射（Ren'Py 8 / 7）与 CJK 度量、插值与默认名、归档标识符对齐。
 2. [文案风格](references/ui-style-guide.md)：进入界面文本本地化时先读（主导文档）；以功能为导向的翻译原则、措辞风格、标记与专名保留、界面与内容的分工。
 3. [术语标准](references/renpy-common-ui-zh.md)：附录；具体固定中文译文表与执行规则（§1–§9）。
 4. [字体与视觉保真](references/typography-fidelity.md)：文案翻译完成后进行字体选择、角色参考、行高与排布、视觉验收。

@@ -97,6 +97,8 @@ init 999 python:
 - 若创作者希望中文模式下部分字符保留原字体，可把 `font_name_map` 的值改为按码段分流：`g = FontGroup(); g.add("OriginalUI.ttf", None, None); g.add("<ChineseUIFont>.ttf", start, end)`，仅对目标码段 `add()`。此为非默认选项。
 - `config.font_replacement_map` 作用于 `get_font()` 层，按 `(font, bold, italics)` 整体替换字体文件，同样会作用于显式指定的语言按钮字体（需为 bold / italics 组合分别登记）；适合无需语言名例外的整段替换，或配合上述原始字体 FontGroup 使用。
 
+**Ren'Py 7（如 7.3.5）没有 `config.font_name_map`**，直接套用上面的代码会在 `_init_language()` 阶段抛 `AttributeError: 'module' object has no attribute 'font_name_map'`，游戏无法进入。7.x 用 `config.font_replacement_map` 实现同样效果：在 `language_callbacks["chinese"]` 中为每个原字体名写入 `(原字体名, bold, italic) -> (中文字体路径, False, False)`（bold / italic 覆盖 `False / True / None` 组合），在 `language_callbacks[None]` 中删除这些键。`English` 按钮的例外不能用 `FontGroup` 绕开（`get_font()` 层替换会命中其输出），改为把原 UI 字体另存一份不在替换表中的路径（如 `tl/chinese/fonts/OriginalEnglish.ttf`）并显式指定给该按钮；`中文` 按钮仍显式指定中文字体路径。7.x 的 `.rpyc` 必须用该游戏自带的 Ren'Py 7 编译器生成（命令 `<game>.exe <basedir> compile`），不能复用 8.x 字节码。
+
 ### 4.3 CJK 字体行高与布局
 
 CJK 字体的 `ascent + descent` 通常大于西文（常见 CJK 字体约 1.2–1.44em，西文展示字体常见 1.0–1.2em），直接使用会让每个文本控件变高，垂直堆叠的行距变大、底部按钮碰撞。处理方式：用 `fontTools` 复制选用字体，按角色调整纵向度量，使行高比例与所替代的原字体一致：
@@ -113,6 +115,12 @@ CJK 字体的 `ascent + descent` 通常大于西文（常见 CJK 字体约 1.2�
 - 玩家名是普通字符串（如变量 `p` / `name`）时，正文中的 `[p]` / `[name]` 写作 `[p!t]` / `[name!t]`，既显示本地化默认名，也保留玩家自定义值；`Character("[p]")` 的 namebox 走 say name 通道，按原样即可。
 - `text "[n]"` 这类纯插值标题：`substitute()` 发生在 `translate_string()` 之后，翻译表查不到，需要单独补 `old "[n]" / new "<译名>"`。
 - `Character("Name")` 的显示名、`renpy.input` 的提示与默认名不进模板，手动加入 `strings:`。
+- **预填默认名（default name）必须随语言同步**：若脚本用 `default persistent.mcname = "Sam"` 与 `renpy.input("What's your name?", default=persistent.mcname)` 预填玩家名，且对话用 `Character("[persistent.mcname]")` 直出，只翻输入提示词不够——玩家直接回车会把英文默认名写回 `persistent.mcname`，此后 `[persistent.mcname]` 永远显示英文，字符串表也管不到变量值。实践方法：
+  1. 查清默认名的英文初值、`renpy.input` 的 `default` 参数与所有 `[persistent.<name>]` 引用点，确定对应的中文默认名；
+  2. 在 `language_callbacks["chinese"]` / `[None]` 中双向同步：仅当 `persistent.<name>` 等于英文默认名或对应中文默认名时才切换，玩家自定义的名字一律不动；
+  3. 同时 hook `renpy.input`（`init 999 python`）：中文模式下除 `renpy.translate_string(prompt, "chinese")` 外，把 `default`（位置参数或关键字参数）中的英文默认名替换为中文默认名，兜住回调时序；
+  4. 设置页展示玩家名的自定义标签同样随语言切换前后缀（如 `Name: ` → `名字：`）。
+  5. **输入框内实时切换语言**：玩家若忘记在主菜单开启中文，往往进入游戏后遇到第一个 `renpy.input()` 提示才切语言，且不会返回主菜单。`renpy.input()` 在调用时把 `prompt` 与 `_widget_properties["input"]["default"]` 冻结成快照，语言切换不会刷新它们，会出现「英文模式下残留中文 prompt / 默认名渲染成方框」或「中文模式下残留英文 Sam」。处理：用 `init offset = 1` 覆盖 `screen input(prompt)`，复制原版布局但把提示改为按当前语言动态取值的函数（中文模式 `renpy.translate_string(prompt, "chinese")`，英文模式原样返回），**不要**在 hook 里提前把 `prompt` 翻成中文；在 `language_callbacks["chinese"]` / `[None]` 中同步 `persistent.<name>` 后，若 `renpy.display.screen.get_screen("input")` 存在，一并更新其 `widget_properties["input"]["default"]`，并在当前 `Input` widget 的内容仍等于默认名时调用 `update_text(new_default, True)` 刷新显示（玩家已键入的自定义名不得覆盖）。验收时以「英文进入 → 输入框切中文 → 直接回车 → 对话显示中文名」「中文进入 → 输入框切英文 → 无方框」「改成自定义名后往返切换语言」三条路径分别检查。
 - 角色译名通过 `!t` 或字符串表随语言切换，玩家重命名角色后仍显示自定义值。
 
 ## 6. 打包形态

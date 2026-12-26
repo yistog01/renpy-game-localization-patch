@@ -101,6 +101,8 @@ About 页译界面标签与框架词；人名、游戏名、版本值、赞助�
 | `Made with {a=...}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]` → `使用{a=...}Ren'Py{/a} [renpy.version_only]制作。\n\n[renpy.license!t]` | `[renpy.license!t]`、版权句 |
 | `{a=...}...{/a}` 链接标签原样，只译包裹的文字 | 邮箱 / 网址 / ID / 人名 |
 
+- **链接下划线保真（标准检查项）**：致谢页中换色、悬停出现下划线的可引用链接（歌曲名、作者名、外部网址等），`{a=url}文本{/a}` 的 URL 与起止标签必须成对完整保留，只译包裹文字；不得删掉标签、把链接文字与后面的作者名合并，或让译文里的标点跑到 `{/a}` 之前。悬停下划线由 `style hyperlink_text` 的 `hover_underline True` 提供，中文模式下还依赖派生中文字体的下划线度量落在行框内（见 [字体与视觉保真](typography-fidelity.md) §4）。验收时逐个悬停致谢页彩色链接，确认下划线出现、可点击且跳转地址不变；若中文字体下部分下划线消失，先核对译文的 `{a=...}{/a}` 是否完整，再检查字体的 `post.underlinePosition` 是否被行框裁掉。
+
 - **Help 按固定词统一**：`Left click`→鼠标左键、`Right click`→鼠标右键、`Mouse wheel`→鼠标滚轮、`Enter`→回车、`Space`→空格、`Arrow keys`→方向键、`Esc`→Esc、`Return`→返回、`Skip`→快进、`Rollback`→回滚。
   - **并列按键保持原文分隔符**：原文用 `/` 并列，译文也用 `/`。
   - **`\n` 写成单个反斜杠**：原文 `"Mouse Wheel Up\nClick Rollback Side"` 的换行转义在译文 rpy 字符串里同样写 `\n`。批量翻译后执行 `grep -rn '\\\\n' tl/<LANG>/*.rpy`，有命中就修回 `\n`。

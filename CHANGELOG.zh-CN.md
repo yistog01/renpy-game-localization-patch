@@ -1,8 +1,27 @@
 # 更新日志
 
+## 2026-12-26
+
+### 新增
+
+- **字体的空格宽度与下划线度量**（`references/typography-fidelity.md` §4）：在行高度量之外补充两项固定检查：
+  - 空格宽度对齐原文：原版用空格串在 `hbox` 中定位刻度或按钮时，中文字体的空格推进宽度（`hmtx` 中 U+0020）偏大会撑宽整行并触发 `box_wrap` 折行，把并排两列挤成上下两行；用 fontTools 把派生中文字体的空格推进宽度调到被替代原字体的比例，与纵向度量一起派生。刻度数字本身可保留原版英文字体（映射前创建的原始字体 `FontGroup`）以与原文像素级对齐。
+  - 下划线位置落在行框内：压缩派生字体的 `ascent / descent` 后，若 `post.underlinePosition` 比 `descent` 更低，致谢页 `{a=...}` 链接的悬停下划线会被行框裁掉；同步把 `post.underlinePosition` / `post.underlineThickness` 调到被替代原字体的比例，确保 `abs(underlinePosition) <= abs(descent)`。
+- **链接下划线保真列为标准检查项**（`references/renpy-common-ui-zh.md` §4）：致谢页可引用链接（`{a=url}文本{/a}`）的 URL 与起止标签成对完整保留，只译包裹文字；不得删标签、把链接文字与后面的作者名合并，或把标点放到 `{/a}` 之前。验收时逐个悬停彩色链接，确认下划线出现、可点击且跳转地址不变。
+- **Ren'Py 7 兼容**（`references/engine-mechanics.md` §4.2、`references/pitfalls.md` §9）：Ren'Py 7（如 7.3.5）没有 `config.font_name_map`，直接套用 8.x 字体映射会在 `_init_language()` 抛 `AttributeError`、游戏无法进入。改用 `config.font_replacement_map` 按 `(font, bold, italic)` 在语言回调中增删映射；`English` 按钮例外不能靠 `FontGroup` 绕开 `get_font()` 层替换，改为显式指定一份不在替换表中的原 UI 字体副本；7.x 的 `.rpyc` 必须用该游戏自带的 Ren'Py 7 编译器重新生成。
+- **预填默认名与输入框实时切换语言**（`references/engine-mechanics.md` §5）：`default persistent.<name>` + `renpy.input(default=...)` 且对话直出 `[persistent.<name>]` 时，只翻提示词会让玩家直接回车写回英文默认名。做法：语言回调双向同步默认名（仅当其等于英文或中文默认名时切换，自定义名不动）；中文模式 hook `renpy.input` 替换 `default`；用 `init offset = 1` 覆盖 `screen input(prompt)`，提示按当前语言动态取值；切换语言时同步 `widget_properties["input"]["default"]`，并在输入框当前内容仍为默认名时调用 `update_text()` 刷新显示。
+- **踩坑记录补两条**（`references/pitfalls.md` §8、§9）：中文字体空格宽度触发 `hbox` 折行（设置页两列掉行）；把 Ren'Py 8 字体机制套到 Ren'Py 7 游戏导致启动崩溃。踩坑记录由七条扩为九条。
+
+### 变更
+
+- **署名与许可**（`references/attribution.md`）：字体许可新增第二种合规呈现——原作关于页以超链接呈现开源许可证时，同样用 `{a=<官方许可网页>}此处{/a}` 指向官方许可原文，不再随补丁附带许可全文；补充英文模板、来源行与许可文本条目写法，两种方式的 `old` / `new` 都必须成对保留 `{a=...}{/a}` 且悬停下划线可见。
+- `skill/SKILL.md`：工程准备补读 `script_version.txt` 确认引擎版本；视觉保真阶段把空格宽度与下划线度量列入派生检查项，补充 Ren'Py 7 走 `font_replacement_map` 的说明；参考文档摘要同步。
+- `README.md` / `README.zh-CN.md`：参考文档清单说明同步（字体保真含空格与下划线度量、引擎机制含 Ren'Py 8 / 7 映射与默认名）。
+
 ## 2026-12-25
 
 - **更正——字体范围默认规则**：中文模式下所有显示文字（含数字、拉丁字母与存档日期）全部使用对应角色的中文字体，仅 `English` 语言名按钮保留原版英文字体；英文模式下全部使用原版字体，仅 `中文` 按钮使用中文字体。此前按字符范围 `FontGroup` 分流的写法属中间弯路，现降为可选方案。
+
 ### 新增
 
 - **视觉风格保真**：新增 `references/typography-fidelity.md`，把字体选择、行高还原与视觉验收纳入标准流程。

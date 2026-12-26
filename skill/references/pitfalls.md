@@ -45,3 +45,15 @@
 - **现象**：换成中文字体后，设置页等纵向列表的行距变宽，越往下越挤，底部按钮贴近或重叠；标题高度与原文版不同。
 - **成因**：CJK 字体的 `ascent + descent` 通常大于西文字体（常见 CJK 字体约 1.2–1.44em，而西文展示字体常见 1.0–1.2em）。Ren'Py 按字体的纵向度量计算文本高度，每个文本控件都会随之变高。
 - **处理**：用 fontTools 复制所选字体，把 `hhea` / `OS/2` 的纵向度量调整到被替代原字体的比例，并保证 ascender / descender 能容纳字形包围盒；按角色分别生成派生字体并映射。验收时并排对比同一界面各行 y 坐标与底部按钮位置，并检查中文多行文本的顶部与底部没有裁切。
+
+## 8. 中文字体空格宽度触发 hbox 折行
+
+- **现象**：设置页原本左右并排的两列（文字速度等一列、音量等一列）在中文模式下变成上下两行，第二列整体掉到第一列下方，其余控件坐标未变。
+- **成因**：原版用连续空格串在 `hbox` 中定位 `0 / 50 / 100` 等刻度，这些空格走 `gui.text_font` 对应的字体。中文模式把该字体统一映射为中文字体后，若中文字体的 U+0020 推进宽度大于原西文字体（例如 0.350em 对 0.248em），空格串变宽，撑大所在 `vbox` 的请求宽度；在 `box_wrap True` 的 `hbox` 中总宽超过可用宽度即折行。
+- **处理**：用 fontTools 把派生中文字体的 `hmtx` 中 U+0020 推进宽度调到被替代原字体的比例，与纵向度量一并派生；不要靠复制并改写整个 `screen` 或压缩按钮边距来绕过。验收时并排对比设置页两列的起始 x 坐标、列间距与滑块长度。
+
+## 9. 把 Ren'Py 8 字体机制套到 Ren'Py 7 游戏上导致启动崩溃
+
+- **现象**：启动即弹错误窗口，`After initialization, but before game start`，`game/tl/chinese/zz_font.rpy` 中报 `AttributeError: 'module' object has no attribute 'font_name_map'`。
+- **成因**：`config.font_name_map` 是 Ren'Py 8 才加入的配置；Ren'Py 7（如 7.3.5，Python 2.7）只有 `config.font_replacement_map`。按引擎版本核查缺失，直接复用同一套字体脚本会在 `_init_language()` 阶段崩溃。
+- **处理**：开始前先读 `script_version.txt` / `renpy` 源码确认引擎与 Python 版本。7.x 改用 `config.font_replacement_map` 按 `(font, bold, italic)` 在语言回调中增删映射；`English` 按钮例外用一份不在替换表中的原字体副本；`.rpyc` 用该游戏自带 7.x 编译器重新生成（`<game>.exe <basedir> compile`），再用对应版本的 RPA 打包。

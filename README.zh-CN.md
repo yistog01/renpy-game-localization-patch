@@ -37,9 +37,9 @@ skill/
   references/
     renpy-common-ui-zh.md     附录：固定中文话术与执行规则（§1-§9）
     ui-style-guide.md         主导：以功能为导向的文案翻译原则与风格
-    typography-fidelity.md    以原文为准的字体选择、角色参考、行高排布与视觉验收
-    attribution.md            按需加载：署名询问、公开补丁默认署名逻辑与中英模板
-    engine-mechanics.md       语言机制、字体映射与 CJK 度量、插值、归档标识符
+    typography-fidelity.md    以原文为准的字体选择、角色参考、行高 / 空格 / 下划线排布与视觉验收
+    attribution.md            按需加载：署名询问、公开补丁默认署名逻辑与中英模板（含链接式许可）
+    engine-mechanics.md       语言机制、字体映射（Ren'Py 8 / 7）与 CJK 度量、插值与默认名、归档标识符
     pitfalls.md               跨游戏通用踩坑记录（现象 / 成因 / 处理）
   scripts/
     rpa.py                    RPA-3.0 list / unpack / pack

@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-26
+
+### Added
+
+- **Space-width and underline metrics for fonts** (`references/typography-fidelity.md` §4): two further fixed checks beside line-height matching:
+  - Match the original space width: when the original pads a `hbox` with runs of spaces to align tick marks or buttons, a CJK font's U+0020 advance (`hmtx`) is often wider than the Western font it replaces, stretching the row and triggering `box_wrap` so side-by-side columns stack vertically. Use fontTools to scale the derived Chinese font's space advance to the replaced font's ratio and derive it together with the vertical metrics. Tick digits may keep the original English font (a raw `FontGroup` created before the alias mapping) for pixel-exact alignment.
+  - Keep the underline inside the line box: after cropping a derived font's `ascent / descent`, a `post.underlinePosition` deeper than `descent` clips the hover underline of `{a=...}` links on the Credits screen. Scale `post.underlinePosition` / `post.underlineThickness` to the replaced font's ratio so that `abs(underlinePosition) <= abs(descent)`.
+- **Link underline fidelity as a standard check** (`references/renpy-common-ui-zh.md` §4): for clickable links on the Credits screen (`{a=url}text{/a}`), keep the URL and both tags intact in pairs and translate only the wrapped text; never drop the tags, merge the link text with the following author name, or move punctuation before `{/a}`. Hover every coloured link during acceptance to confirm the underline appears, the link is clickable and the target URL is unchanged.
+- **Ren'Py 7 compatibility** (`references/engine-mechanics.md` §4.2, `references/pitfalls.md` §9): Ren'Py 7 (e.g. 7.3.5) has no `config.font_name_map`; reusing the 8.x font mapping raises `AttributeError` in `_init_language()` and the game never starts. Use `config.font_replacement_map` keyed by `(font, bold, italic)`, added/removed in the language callbacks; the `English` button exception cannot bypass the `get_font()` layer with `FontGroup`, so point it explicitly at a copy of the original UI font kept outside the replacement table; `.rpyc` files for 7.x must be compiled with that game's own Ren'Py 7 compiler.
+- **Default pre-filled name synced with language, and live switching inside `renpy.input`** (`references/engine-mechanics.md` §5): with `default persistent.<name>` + `renpy.input(default=...)` and dialogue printing `[persistent.<name>]` directly, translating only the prompt lets the player press Enter and write the English default back. Handling: sync the default name both ways in the language callbacks (only while it equals the English or Chinese default; never touch a custom name); in the Chinese-mode hook on `renpy.input`, swap `default`; override `screen input(prompt)` with `init offset = 1` so the prompt is resolved dynamically for the current language; on language change, refresh `widget_properties["input"]["default"]` and call `update_text()` only while the input still shows the default name.
+- **Two new pitfalls** (`references/pitfalls.md` §8, §9): a CJK font's space width triggering `hbox` wrapping (Preferences columns dropping to two rows); applying the Ren'Py 8 font mechanism to a Ren'Py 7 game and crashing at start-up. The pitfall list grows from seven to nine entries.
+
+### Changed
+
+- **Attribution and licensing** (`references/attribution.md`): font licensing now offers a second compliant form — when the original about page presents open-source licences as hyperlinks, point to the official licence text with `{a=<official-licence-url>}license text{/a}` instead of shipping the full licence file with the patch; adds the English template and the wording for the source line and licence-text item. In both forms `old` / `new` must keep `{a=...}{/a}` intact in pairs and the hover underline must be visible.
+- `skill/SKILL.md`: project preparation now reads `script_version.txt` to confirm the engine version; the visual fidelity stage lists space width and underline metrics among the derived-font checks and notes the `font_replacement_map` path for Ren'Py 7; reference summaries updated.
+- `README.md` / `README.zh-CN.md`: reference-list descriptions updated (typography fidelity covers space and underline metrics; engine mechanics covers the Ren'Py 8 / 7 mappings and default names).
+
 ## 2026-12-25
 
 - **Correction — font scope default:** Chinese mode uses the Chinese font for *all* displayed text (including digits, Latin letters and dates), with only the `English` language-name button keeping the original English font; English mode uses the original fonts throughout, with only the `中文` button using the Chinese font. The earlier per-character `FontGroup` routing note was a detour and is now an optional alternative only.
