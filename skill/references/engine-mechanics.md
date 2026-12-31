@@ -122,6 +122,13 @@ CJK 字体的 `ascent + descent` 通常大于西文（常见 CJK 字体约 1.2�
   4. 设置页展示玩家名的自定义标签同样随语言切换前后缀（如 `Name: ` → `名字：`）。
   5. **输入框内实时切换语言**：玩家若忘记在主菜单开启中文，往往进入游戏后遇到第一个 `renpy.input()` 提示才切语言，且不会返回主菜单。`renpy.input()` 在调用时把 `prompt` 与 `_widget_properties["input"]["default"]` 冻结成快照，语言切换不会刷新它们，会出现「英文模式下残留中文 prompt / 默认名渲染成方框」或「中文模式下残留英文 Sam」。处理：用 `init offset = 1` 覆盖 `screen input(prompt)`，复制原版布局但把提示改为按当前语言动态取值的函数（中文模式 `renpy.translate_string(prompt, "chinese")`，英文模式原样返回），**不要**在 hook 里提前把 `prompt` 翻成中文；在 `language_callbacks["chinese"]` / `[None]` 中同步 `persistent.<name>` 后，若 `renpy.display.screen.get_screen("input")` 存在，一并更新其 `widget_properties["input"]["default"]`，并在当前 `Input` widget 的内容仍等于默认名时调用 `update_text(new_default, True)` 刷新显示（玩家已键入的自定义名不得覆盖）。验收时以「英文进入 → 输入框切中文 → 直接回车 → 对话显示中文名」「中文进入 → 输入框切英文 → 无方框」「改成自定义名后往返切换语言」三条路径分别检查。
 - 角色译名通过 `!t` 或字符串表随语言切换，玩家重命名角色后仍显示自定义值。
+- **硬编码角色名的中文化（语言特供版常见）**：正文已中文化但角色名仍为英文时，名字常同时出现在 `Character("Name")`、`Contact(name="Name")`、`contacts.get("Name")` 字典键、`if winner.name == "Name"` 逻辑比较与中文正文字符串里。`strings:` 表管不到这些字面量；运行时改 `Character.name` 也不可靠（会破坏与 `BrawlerPlayer.name` 等外部字符串的逻辑比较）。实践方法：
+  1. 从 `define ... = Character("<Name>", ...)` 提取全量显示名，建立全书一致的中文对照表（含身份称谓类角色）；
+  2. 解包脚本 `.rpy`，只替换显示文本与同步替换查找键（`name = "X"` 与 `contacts.get("X")` 必须成对改，否则电话/联系人失效），排除资源路径、代码标识符、其他语言目录与英文全名短语（如 `Dwane Marshall`、`Michael Whitford`），并清理中文正文里名字两侧多余空格；
+  3. 检查所有 `== <char>.name` 之类的逻辑比较，同步改为对照表译名；动态显示 `[player.name]` / `[winner.name]` 可改为 `[...!t]` 并在 `strings:` 补 `old "<Name>" / new "<译名>"`；
+  4. 用游戏自带编译器重编译改动的 `.rpy` 生成 `.rpyc`，与 `.rpy` 成对放进补丁覆盖原版同名脚本。验收重点走电话联系人、格斗胜负判定、回放默认名等依赖名字匹配的流程。
+  5. **增量改动以已交付补丁为基线**：补丁若已覆盖过某些脚本（如汉化默认名、回放名），后续角色名替换必须从上一版补丁的脚本出发，不能从原版归档重新生成覆盖，否则会回退既有汉化。同时检查按「角色名 + 属性名」拼接字典键的提示机制（如 `wt_mapper["%s_Affection" % char.name]`）：角色名汉化后须同步扩充映射表键，并用 `renpy.translate_string(variable)` 汉化提示标签（如 `Affection`→`好感`），否则好感度提示会掉回英文且数值恒为 0。
+  6. **全名与中文排版空格**：只替换 `Character` 显示名清单里的「名」会把正文里的 `Samantha Baker` 之类全名变成「萨曼莎 Baker」。替换后须扫描「中文名 + 空格 + 英文词」，把姓氏一并译出并用间隔号连接（`萨曼莎·贝克`）；同时清理中文正文里 `[mc]` / `[fr]` 等插值与中文字符之间的多余空格，但保留与英文相邻的空格（如 `[mc] Longwood`），也不要全局删除 `VIP 区` 这类外文缩写与中文间的空格。
 
 ## 6. 打包形态
 

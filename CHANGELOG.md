@@ -1,5 +1,20 @@
 # Changelog
 
+## 2027-01-01
+
+### Added
+
+- **Image presentation fidelity** (new `references/image-localization.md`): how to localize interface and flow assets whose text is baked into the image (menu buttons, save placeholders, title cards, ending/credits cards, gallery entries, etc.). The core rule is to replace only the original glyph pixels; layout, background, outline, glow, icons, texture and idle/hover states stay pixel-identical. Workflow: inventory and grouping → measure layout → choose an erase strategy (solid fill, inset-erode outlined cut-outs on transparency, per-row/column interpolation for gradients, local inpainting on texture, clean template from a sibling asset, glyph masks for distressed/display lettering) → erase glyphs → pick the typeface and re-typeset (size derived from ink height, uniform within a group, per-state colour sampling) → unify specs (same canvas per group; widened buttons return to the standard canvas with script coordinates synced) → zoomed review and interactive comparison page → repack and sync. Title logos, watermarks, pure icons, video text and text already rendered by the engine are left alone.
+- **Localizing hard-coded character names** (`references/engine-mechanics.md` §5): common in single-language builds. Extract all display names from the `Character(...)` definitions into one consistent lookup table; when replacing in unpacked `.rpy` files, change lookup keys in pairs (`name = "X"` and `contacts.get("X")`) and update `== <char>.name` comparisons so contacts, win/lose checks and similar logic keep working; switch dynamic displays to `!t` and add `strings:` entries; recompile `.rpyc`; base incremental edits on the last delivered patch so existing localization is not reverted; also fix full names (Chinese given name + English surname → transliterated surname joined by a middle dot) and strip stray spaces around interpolations in Chinese prose.
+
+### Changed
+
+- **`skill/SKILL.md`**: description now covers image-embedded interface text; workflow and step-by-step add image fidelity (new principle 9, acceptance renumbered to 10); principle 8 now details font matching — a single global default sans-serif maps to an open-source CJK sans-serif at the original's regular weight, multi-font roles keep distinct families, and candidates are first compared by built-in Latin glyphs, then by a two-line real-text comparison and ink-density check; step 4 split into 4.1 text presentation fidelity and 4.2 image presentation fidelity; references list grows to six entries.
+- **`references/typography-fidelity.md`**: renamed from "字体与视觉保真" to "文本呈现保真"; §2 retitled "字体角色与选择" with a tighter role table plus unified default font, multi-font division of labour and matching criteria; §4 adds `lineGap` to vertical metrics and scaling by measured ink extents for glyph integrity.
+- **`references/pitfalls.md`**: renamed to "其他问题" (other issues); the nine common pitfalls that are now covered by the workflow and principles chapters were removed, keeping only two issues that still occur when following the process: morphology-filter edge behaviour (zero-pad before eroding) and script-coordinate sync after returning widened buttons to the standard canvas.
+- **`references/ui-style-guide.md`**: proper-name rule changed to "names referencing other works follow that work's established Chinese title/name"; keep the original when no established name exists or the token is an ID, handle or version label; abbreviations used as-is in Chinese stay unchanged.
+- **Doc sync**: the link in `references/renpy-common-ui-zh.md` §4 points to the renamed "文本呈现保真"; the reference lists in `README.md`, `README.zh-CN.md` and `AGENT_INSTALL.md` now include `image-localization.md`, with overview and workflow mentioning image text.
+
 ## 2026-12-26
 
 ### Added
